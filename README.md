@@ -58,6 +58,10 @@ Latin Search reads Cyrillic letters itself. Other scripts need the name in Latin
 
 If "Lyrics" is ticked under "Search In", it also finds the words of songs in Cyrillic.
 
+## Licence
+
+[MIT](LICENSE), the same as the game. You may use, change and share the mods.
+
 ## Thanks
 
 One Row Per Singer started from "Single Column Sing Layout", a mod that comes with the game; the [licence of the game](OneRowPerSinger/LICENSE-UltraStarPlay.txt) lies beside it. I wrote all of this with the help of Claude Code.
