@@ -1,0 +1,6 @@
+name: One Row Per Singer
+version: 1.0.0
+description: With 4 or more singers, everybody gets a whole row, one below the other, with picture, name and score beside the bars. Without it the game splits the screen into columns.
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol, after "Single Column Sing Layout", which comes with the game and does the first part for exactly 4 singers

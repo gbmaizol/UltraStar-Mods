@@ -1,0 +1,6 @@
+name: TV View
+version: 1.0.0
+description: 'Shows the game on a TV. While you sing, the TV plays the song itself and draws words, notes and scores, so sound and words stay in step. In the song list and the menus it shows the game''s picture.'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol

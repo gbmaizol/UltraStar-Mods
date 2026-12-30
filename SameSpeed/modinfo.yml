@@ -1,0 +1,6 @@
+name: Same Speed
+version: 1.0.0
+description: 'A short line of a song takes only a part of the width of the screen, so that all lines of a song run at the same speed. Without it the game stretches every line over the whole width. Also valid for the page of the mod "TV View".'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol

@@ -1,0 +1,6 @@
+name: Score So Far
+version: 1.0.0
+description: 'If a song is left in its middle with Escape, the score page counts the points won so far out of the points that could be won until then, not out of the points of the whole song.'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol

@@ -1,0 +1,6 @@
+name: Score Time
+version: 1.0.0
+description: 'Shows on the score page when the score was made, for example "2026dec30 - 16:30:34": below the song, and beside every score in the list of high scores.'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol

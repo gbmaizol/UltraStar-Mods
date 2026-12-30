@@ -1,0 +1,6 @@
+name: Latin Search
+version: 1.3.1
+description: 'Songs whose artist or title is written in other letters (Russian, Japanese, Korean ...) are also found when the name is typed in Latin letters. This works in the search field and when you simply type in the song list. If "Lyrics" is ticked under "Search In", the search field also finds the words of Russian songs this way. Cyrillic letters are read by the mod itself, so it works with every song. All other letters need the Latin name at the end of the comment line in the text of the song, for example #COMMENT:[Latin artist: Otsuka Ai] [Latin title: Sakuranbo].'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol

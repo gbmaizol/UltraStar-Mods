@@ -1,0 +1,6 @@
+name: Voice Types
+version: 1.0.0
+description: 'Shows on every picture in the song list who sings the song (♀ or ♂) and the voice type. It reads this from the tags of the song. The funnel on the song page finds songs by the same tags.'
+website: https://github.com/gbmaizol/UltraStar-Mods
+authors:
+  - gbmaizol
