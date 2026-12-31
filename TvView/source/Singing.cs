@@ -98,6 +98,7 @@ namespace TvView
                 beat = SongMetaBpmUtils.BeatsToMillis(song, 1) - firstBeatMs,
                 start = song.StartInMillis,
                 waits = IsWaiting,
+                scores = bridge.GameSettings.ScoreMode != EScoreMode.None,
                 golden = Color(ThemeManager.Instance.GetGoldenColor()),
                 lines = bridge.GameSettings.NoteDisplayLineCount,
                 words = bridge.GameSettings.ShowLyricsOnNotes,

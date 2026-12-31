@@ -697,6 +697,7 @@
     m.voices.forEach(function (lines) { lines.forEach(function (l) { prepareLine(l); }); });
     $('name').textContent = m.title; $('artist').textContent = m.artist;
     $('title').className = 'on'; $('left').textContent = '';
+    $('rows').className = m.scores ? '' : 'unscored'; // "No Scores" in the song list: the lines stay as a guide
     $('still').removeAttribute('src');
     song.titleUntil = 0;
     showStill();
@@ -1026,7 +1027,7 @@
     var kinds = ['Normal', 'Golden', 'Freestyle', 'Rap', 'RapGolden'], color = 'rgb(242,121,61)', step = 0, row, isOver = false;
     function line(a) { return { a: a, b: a + 40, e: a + 44, k: a + 44, n: kinds.map(function (kind, i) { return [a + 8 * i, 7, 60 + i, 'Abcdefg ', i]; }) }; }
     begin({
-      title: 'Abcdefg', artist: 'Abcdefg', gap: 0, beat: 100, start: 0, golden: 'rgb(255,215,0)', lines: 10, words: true, kinds: kinds, voices: [[line(0), line(44)]],
+      title: 'Abcdefg', artist: 'Abcdefg', gap: 0, beat: 100, start: 0, golden: 'rgb(255,215,0)', lines: 10, words: true, scores: true, kinds: kinds, voices: [[line(0), line(44)]],
       players: [{ name: 'Abcdefg', voice: 0, color: color, bar: color, delay: 0, face: null, score: 5000 }], sound: { end: 9000 }
     });
     row = song.players[0].row;
