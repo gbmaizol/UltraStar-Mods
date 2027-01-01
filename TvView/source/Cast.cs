@@ -8,6 +8,7 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -27,6 +28,29 @@ namespace TvView
             public string Name;
             public string Address;
             public int Port;
+        }
+
+        // The TV has understood the order, but it does not want to open the page.
+        internal sealed class RefusedException : IOException
+        {
+            public RefusedException(string reason) : base($"The TV refuses the page ({reason}).")
+            {
+            }
+        }
+
+        // Whether the TV would accept an order now. It can be on the list of TVs without that: for minutes after it was switched on, and for a while after it was
+        // switched off.
+        public static bool Accepts(Tv tv)
+        {
+            try
+            {
+                using Line line = new(tv, default, 3000);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         // Takes about a second. avahi-browse belongs to the system; it already knows the devices of the network.
@@ -78,12 +102,14 @@ namespace TvView
             return Encoding.UTF8.GetString(bytes.ToArray());
         }
 
-        public static void Open(Tv tv, string url)
+        // "begins" is called each time just before the TV is told to start the app.
+        public static void Open(Tv tv, string url, CancellationToken stop, Action begins)
         {
-            Stop(tv, true); // the page of the last time has taken the place of the app's own page, and it would not hear of an address
+            Stop(tv, true, stop); // the page of the last time has taken the place of the app's own page, and it would not hear of an address
             for (int i = 0; i < 3; i++) // now and then an LG does not hear it the first time
             {
-                using Line line = new(tv); // a new one each time, because after a time limit the encrypted line is of no more use
+                using Line line = new(tv, stop); // a new one each time, because after a time limit the encrypted line is of no more use
+                begins();
                 line.Send("receiver-0", toReceiver, new { type = "LAUNCH", appId = app, requestId = 10 + i });
                 JToken running = line.WaitForApp(10000);
                 if (running != null)
@@ -99,9 +125,9 @@ namespace TvView
             throw new IOException("The TV did not start the page.");
         }
 
-        public static void Stop(Tv tv, bool opensAgain = false)
+        public static void Stop(Tv tv, bool opensAgain = false, CancellationToken stop = default)
         {
-            using Line line = new(tv);
+            using Line line = new(tv, stop);
             JToken running = null;
             line.Send("receiver-0", toReceiver, new { type = "GET_STATUS", requestId = 1 });
             line.Listen(5000, message => HasState(message, out running));
@@ -128,27 +154,46 @@ namespace TvView
         {
             private readonly TcpClient client = new();
             private readonly SslStream stream;
+            private readonly CancellationTokenRegistration end;
 
-            public Line(Tv tv)
+            // "stop" ends at once whatever the line is waiting for.
+            public Line(Tv tv, CancellationToken stop = default, int millis = 5000)
             {
-                if (!client.ConnectAsync(tv.Address, tv.Port).Wait(5000))
+                end = stop.Register(client.Close);
+                try
                 {
-                    client.Close();
-                    throw new IOException("The TV does not answer.");
-                }
+                    if (!client.ConnectAsync(tv.Address, tv.Port).Wait(millis, stop))
+                    {
+                        throw new IOException("The TV does not answer.");
+                    }
 
-                client.NoDelay = true;
-                client.ReceiveTimeout = 5000;
-                client.SendTimeout = 5000;
-                // every Cast device has a certificate that it has made itself
-                stream = new SslStream(client.GetStream(), false, (_, _, _, _) => true);
-                stream.AuthenticateAsClient(tv.Address, null, SslProtocols.Tls12, false);
-                Send("receiver-0", toConnection, new { type = "CONNECT" });
+                    client.NoDelay = true;
+                    client.ReceiveTimeout = millis;
+                    client.SendTimeout = millis;
+                    // every Cast device has a certificate that it has made itself
+                    stream = new SslStream(client.GetStream(), false, (_, _, _, _) => true);
+                    stream.AuthenticateAsClient(tv.Address, null, SslProtocols.Tls12, false);
+                    Send("receiver-0", toConnection, new { type = "CONNECT" });
+                }
+                catch (Exception)
+                {
+                    Dispose();
+                    throw;
+                }
             }
 
             public void Dispose()
             {
-                stream?.Dispose();
+                end.Dispose();
+                try
+                {
+                    stream?.Dispose();
+                }
+                catch (Exception)
+                {
+                    // The line was broken already.
+                }
+
                 client.Close();
             }
 
@@ -196,7 +241,7 @@ namespace TvView
                 {
                     if ((string)message["type"] == "LAUNCH_ERROR")
                     {
-                        throw new IOException($"The TV refuses the page ({(string)message["reason"]}).");
+                        throw new RefusedException((string)message["reason"]);
                     }
 
                     return HasState(message, out found) && found != null;

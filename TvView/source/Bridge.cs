@@ -6,7 +6,6 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
-using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -21,6 +20,7 @@ namespace TvView
         public SoundFiles SoundFiles { get; private set; }
         public WebServer Server { get; private set; }
         public MixerClock Mixer { get; private set; }
+        public Casting Casting { get; private set; }
 
         private readonly ConcurrentQueue<Action> work = new();
         private MenuPicture picture;
@@ -81,11 +81,13 @@ namespace TvView
                 OnPageOpened = page => NextFrame(() => Welcome(page)),
                 OnPageClosed = page => Log($"page {page.Id} closed"),
             };
+            Casting = new Casting(this);
             Log($"game started, address {Address}");
         }
 
         public void End()
         {
+            Casting.Cancel();
             Server.Close();
             singing?.EndWait();
             singing?.Close();
@@ -103,25 +105,8 @@ namespace TvView
         private void OnApplicationQuit()
         {
             tap = null; // a silent laptop stays silent until the game is gone
-            CloseOnTvs().Wait(3000);
+            Casting.End().Wait(3000);
             End();
-        }
-
-        // The Cast app on a TV does not notice that the game ends. It would go on showing the page.
-        public Task CloseOnTvs()
-        {
-            return Task.WhenAll(Server.Pages.Where(it => it.IsCast).Select(it => it.Address).Distinct().Select(address => Task.Run(() =>
-            {
-                try
-                {
-                    Cast.Stop(new Cast.Tv { Address = address, Port = 8009 });
-                    Log($"cast: the page is closed on {address}");
-                }
-                catch (Exception ex)
-                {
-                    Log($"cast: {ex.GetBaseException()}");
-                }
-            })));
         }
 
         public string Address => $"{LocalAddress()}:{Server.Port}";

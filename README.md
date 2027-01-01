@@ -24,7 +24,7 @@ I use them with version 1.7.1-beta1 of the game on Linux. I have not tried them 
 
 ## TV View
 
-Press the Cast icon beside the gear on the main menu. Choose a TV with Google Cast, or open the address that is shown there in the TV's own browser.
+Press the Cast icon beside the gear on the main menu. Choose a TV with Google Cast, or open the address that is shown there in the TV's own browser. A TV that has just been switched on can take a few minutes until it accepts anything. Choose it once, and the game keeps trying for up to ten minutes.
 
 While somebody sings, only a clock, the sung notes and the pictures of the music video go to the TV. The TV does the rest itself. In the song list and the menus it shows the game's picture. If the difficulty in the song list is set to "No Scores", the TV hides the points and ratings too. When the game closes, it tells a TV with Google Cast to close the page.
 
